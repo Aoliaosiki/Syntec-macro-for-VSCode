@@ -51,9 +51,9 @@
 
 ```text
 %@MACRO
-#1 := 0
-IF #1 < 10 THEN
-  #1 := #1 + 1
+#ABC:=0
+IF #ABC<10 THEN
+  #ABC:=#ABC+1
 END_IF
 M30
 ```
