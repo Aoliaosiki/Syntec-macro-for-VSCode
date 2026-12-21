@@ -2,7 +2,7 @@
   "name": "syntec-macro",
   "displayName": "Syntec Macro",
   "description": "Syntec 数控系统宏程序语言支持：语法高亮、代码片段、文件关联（支持无扩展名宏文件）",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "Aoliaosiki",
   "author": {
     "name": "Aoliaosiki"
@@ -34,7 +34,7 @@
   "contributes": {
     "configurationDefaults": {
       "[syntec]": {
-        "files.encoding": "gb2312",
+        "files.encoding": "utf8",
         "files.autoGuessEncoding": true,
         "files.candidateGuessEncodings": [
           "utf8",

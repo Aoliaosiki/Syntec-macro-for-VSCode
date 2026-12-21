@@ -80,7 +80,7 @@ VS Code 通过 `package.json` 声明扩展内容，但**运行时加载的是安
 
 **本机安装目录（Windows）：**
 ```
-C:\Users\<用户名>\.vscode\extensions\aoliaosiki.syntec-macro-0.1.1\
+C:\Users\<用户名>\.vscode\extensions\aoliaosiki.syntec-macro-0.1.2\
 ```
 
 **修改源码后必须把文件复制到安装目录，否则改动不生效。** 这就是历史问题"改了没反应"的根因。
@@ -91,10 +91,10 @@ C:\Users\<用户名>\.vscode\extensions\aoliaosiki.syntec-macro-0.1.1\
 
 | 源码文件 | 安装目录目标 |
 | --- | --- |
-| `syntaxes/syntec.tmLanguage.json` | `…\aoliaosiki.syntec-macro-0.1.1\syntaxes\syntec.tmLanguage.json` |
-| `themes/syntec-color-theme.json` | `…\aoliaosiki.syntec-macro-0.1.1\themes\syntec-color-theme.json` |
-| `snippets/syntec.code-snippets` | `…\aoliaosiki.syntec-macro-0.1.1\snippets\syntec.code-snippets` |
-| `package.json` | `…\aoliaosiki.syntec-macro-0.1.1\package.json` |
+| `syntaxes/syntec.tmLanguage.json` | `…\aoliaosiki.syntec-macro-0.1.2\syntaxes\syntec.tmLanguage.json` |
+| `themes/syntec-color-theme.json` | `…\aoliaosiki.syntec-macro-0.1.2\themes\syntec-color-theme.json` |
+| `snippets/syntec.code-snippets` | `…\aoliaosiki.syntec-macro-0.1.2\snippets\syntec.code-snippets` |
+| `package.json` | `…\aoliaosiki.syntec-macro-0.1.2\package.json` |
 
 同步后需重启 VS Code，或执行 `Ctrl+Shift+P` → `Developer: Reload Window`。
 
@@ -104,14 +104,14 @@ C:\Users\<用户名>\.vscode\extensions\aoliaosiki.syntec-macro-0.1.1\
 {
   "name": "syntec-macro",              // 扩展唯一标识（决定安装目录名）
   "displayName": "Syntec Macro",
-  "version": "0.1.1",                  // 版本号（安装目录名会带上）
+  "version": "0.1.2",                  // 版本号（安装目录名会带上）
   "publisher": "local",                // 发布者
   "engines": { "vscode": "^1.85.0" },
   "categories": ["Programming Languages", "Snippets"],
   "contributes": {                     // ★ 扩展贡献点，全部在这里声明
-    "configurationDefaults": {         // 0.1.1 新增：[syntec] 默认编码策略
+    "configurationDefaults": {         // 0.1.1 新增、0.1.2 调整：[syntec] 默认编码策略（兜底 utf8）
       "[syntec]": {
-        "files.encoding": "gb2312",
+        "files.encoding": "utf8",
         "files.autoGuessEncoding": true,
         "files.candidateGuessEncodings": ["utf8", "gb2312"]
       }
@@ -124,7 +124,7 @@ C:\Users\<用户名>\.vscode\extensions\aoliaosiki.syntec-macro-0.1.1\
 }
 ```
 
-> 安装目录名规则：`<publisher>.<name>-<version>`，即 `Aoliaosiki.syntec-macro-0.1.1`（VS Code 目录名全小写：`aoliaosiki.syntec-macro-0.1.1`）。
+> 安装目录名规则：`<publisher>.<name>-<version>`，即 `Aoliaosiki.syntec-macro-0.1.2`（VS Code 目录名全小写：`aoliaosiki.syntec-macro-0.1.2`）。
 
 ---
 
@@ -535,7 +535,7 @@ STR2INT SYSDATA
 ```powershell
 # 1. 修改源码文件
 # 2. 同步到安装目录
-$ext = "$env:USERPROFILE\.vscode\extensions\aoliaosiki.syntec-macro-0.1.1"
+$ext = "$env:USERPROFILE\.vscode\extensions\aoliaosiki.syntec-macro-0.1.2"
 Copy-Item "syntaxes\syntec.tmLanguage.json" "$ext\syntaxes\" -Force
 Copy-Item "themes\syntec-color-theme.json"  "$ext\themes\" -Force
 Copy-Item "snippets\syntec.code-snippets"   "$ext\snippets\" -Force
@@ -547,7 +547,7 @@ Copy-Item "snippets\syntec.code-snippets"   "$ext\snippets\" -Force
 
 ```powershell
 npm install -g @vscode/vsce    # 首次
-vsce package                   # 生成 syntec-macro-0.1.1.vsix
+vsce package                   # 生成 syntec-macro-0.1.2.vsix
 ```
 
 接收方：扩展面板 → `...` → 从 VSIX 安装。
@@ -556,7 +556,7 @@ vsce package                   # 生成 syntec-macro-0.1.1.vsix
 
 ### 11.3 直接发文件夹
 
-压缩 `C:\Users\<你>\.vscode\extensions\aoliaosiki.syntec-macro-0.1.1\` 为 zip，接收方解压到自己的 `%USERPROFILE%\.vscode\extensions\`，重启 VS Code。
+压缩 `C:\Users\<你>\.vscode\extensions\aoliaosiki.syntec-macro-0.1.2\` 为 zip，接收方解压到自己的 `%USERPROFILE%\.vscode\extensions\`，重启 VS Code。
 
 ### 11.4 检查安装目录
 
@@ -566,11 +566,11 @@ Get-ChildItem "$env:USERPROFILE\.vscode\extensions" | Where-Object { $_.Name -li
 
 ### 11.5 GitHub Actions 自动发布（推荐）
 
-工作流文件：`.github/workflows/release.yml`，触发条件为推送 `v*` 标签（如 `v0.1.1`）。
+工作流文件：`.github/workflows/release.yml`，触发条件为推送 `v*` 标签（如 `v0.1.2`）。
 
 执行流程：
 
-1. 校验 `package.json` 的 `version` 与 tag 一致（`v0.1.1` ↔ `0.1.1`），不一致直接失败
+1. 校验 `package.json` 的 `version` 与 tag 一致（`v0.1.2` ↔ `0.1.2`），不一致直接失败
 2. `npx @vscode/vsce package` 生成 `syntec-macro-<version>.vsix`
 3. `gh release create` 创建 Release 并上传 vsix；若 Release 已存在则改用 `gh release upload --clobber`
 
@@ -578,12 +578,12 @@ Get-ChildItem "$env:USERPROFILE\.vscode\extensions" | Where-Object { $_.Name -li
 
 ```bash
 # 1. 修改 package.json 的 version 与 CHANGELOG.md
-git add . && git commit -m "Release v0.1.1"
+git add . && git commit -m "Release v0.1.2"
 git push
 
 # 2. 打 tag 并推送，自动触发工作流
-git tag -a v0.1.1 -m "v0.1.1"
-git push origin v0.1.1
+git tag -a v0.1.2 -m "v0.1.2"
+git push origin v0.1.2
 ```
 
 > 注意：tag 与 `package.json` 版本必须完全对应，否则工作流在第一步校验时失败。
@@ -758,6 +758,15 @@ Inline Suggestions（如 GitHub Copilot）的提示，表示当前光标位置�
 ## 16. 版本变更记录
 
 > **强制**：每次执行正确、被确认有效的代码变动后，必须在此追加一条记录。
+
+### 0.1.2 (2026-12-07)
+
+**编码兜底改为 UTF-8：**
+
+- `[syntec]` 配置：`files.encoding: "utf8"`（兜底），`files.autoGuessEncoding: true`，`files.candidateGuessEncodings: ["utf8", "gb2312"]` 保持不变。
+- 自动识别不变：UTF-8 / GB 编码自动判断；识别不到（含空文件、纯 ASCII）默认 UTF-8（0.1.1 的兜底为 GB2312）。
+- 原有文件关联规则保持不变（`filenamePatterns: ["**/*"]`）。注意 VS Code 语言关联优先级为 filename > filenamePatterns > extensions，`**/*` 会匹配所有文件，属既有行为，本次按用户要求不调整。
+- 编码策略仍只挂在 `[syntec]` 语言下；用户可用 `"[syntec]": { "files.encoding": "gb2312" }` 覆盖。
 
 ### 0.1.1 (2026-12-07)
 
