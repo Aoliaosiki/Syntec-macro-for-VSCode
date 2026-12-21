@@ -1,6 +1,6 @@
-# Syntec Macro — VS Code 扩展（0.1.0）
+# Syntec Macro — VS Code 扩展（0.1.1）
 
-[![Version](https://img.shields.io/badge/version-0.1.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.1.1-blue)](CHANGELOG.md)
 [![VS Code](https://img.shields.io/badge/VS%20Code-%5E1.85.0-007ACC)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -10,8 +10,9 @@
 - 宏程序部分单独高亮：`#`/`@`/`AR`/`MAR`、控制流、60 个内置函数、`%@MACRO` 文件头。
 - 任意目录下的无扩展名文件自动识别，有后缀文件仍按扩展名优先。
 - 19 个代码片段、括号配对、代码折叠、自动缩进、语言图标与专属主题。
+- 编码自动识别：仅对 Syntec 文件（`.mac/.pmc/.nc/.cnc` 及无后缀文件）自动判断 UTF-8 / GB 编码，识别不到（含该语言的空文件）统一按 GB2312 打开。
 
-> 当前版本：`0.1.0`。仓库：[`Aoliaosiki/Syntec-macro-for-VSCode`](https://github.com/Aoliaosiki/Syntec-macro-for-VSCode)。
+> 当前版本：`0.1.1`。仓库：[`Aoliaosiki/Syntec-macro-for-VSCode`](https://github.com/Aoliaosiki/Syntec-macro-for-VSCode)。
 > 最新安装包见 [Releases](https://github.com/Aoliaosiki/Syntec-macro-for-VSCode/releases)；旧版本发布后删除，只保留最新。
 > 配套 PLC 梯形图 skill：[`Syntec-lad-skill-P`](https://github.com/Aoliaosiki/Syntec-lad-skill-P)，宏程序与 PLC 的 `R`/`@` 地址、握手、报警位需要一起核对。
 
@@ -23,7 +24,7 @@
 
 ## 目录
 
-- [0.1.0 重点](#010-重点)
+- [0.1.1 重点](#011-重点)
 - [特性](#特性)
 - [支持的语法元素](#支持的语法元素)
 - [安装与使用](#安装与使用)
@@ -39,7 +40,7 @@
 - [版本记录](#版本记录)
 - [版权与许可](#版权与许可)
 
-## 0.1.0 重点
+## 0.1.1 重点
 
 ### G 码对齐原生 NC-Gcode
 
@@ -64,6 +65,29 @@ M30
 
 > 需要限定范围时，可把 `**/*` 收窄为 `**/Macro/G*`、`**/NCFILES/O*` 等模式，但会失去“任意目录无后缀文件自动识别”。
 
+### 编码自动识别（GB2312 兜底）
+
+通过 `contributes.configurationDefaults` 给 `[syntec]` 语言注入默认编码策略，不用再每次手动切编码：
+
+```json
+"[syntec]": {
+  "files.encoding": "gb2312",
+  "files.autoGuessEncoding": true,
+  "files.candidateGuessEncodings": ["utf8", "gb2312"]
+}
+```
+
+| 文件情况 | 实际行为 |
+| --- | --- |
+| 前 512 字节含 UTF-8 中文 | 自动识别为 UTF-8 |
+| 前 512 字节含 GB 中文（GB2312 / GBK） | 自动识别为 GB2312（VS Code 内与 GBK 共用 CP936 编解码，GBK 扩展字正常） |
+| 空文件 / 纯 ASCII / 识别不到 | 回退 GB2312；新建后写入中文保存即为 GBK 字节，控制器与 Notepad++ 可直接读取 |
+| GB18030 4 字节生僻字（如 `𠀀`） | VS Code 的候选列表不含 GB18030，无法自动识别，需手动 Reopen with Encoding 选 GB18030（CNC 场景极罕见） |
+
+> 检测逻辑是 VS Code 内置的 jschardet（只看前 512 字节）；扩展 API 无法自定义打开编码，所以只做候选收窄 + 兜底。
+> 用户想改默认值，在设置里写 `"[syntec]": { "files.encoding": "utf8" }` 即可覆盖。
+> 以上仅作用于 `syntec` 语言文件；`.txt`/`.md`/`.json` 等其他语言与未命名文档不受影响。注意 `**/*` 会把**任何无后缀文件**都算作 `syntec`，所以任意目录下的无后缀空文件也会用 GB2312 打开。
+
 ---
 
 ## 特性
@@ -71,6 +95,7 @@ M30
 - ✅ **G 码高亮与原生 NC-Gcode 完全一致**：语法文件中的 G/M/N/坐标/F/S/T/P/Q/C/W/K/L/注释规则**原样照搬** `ml.nc-gcode` 的 scope 命名与正则，配色与原生扩展逐 token 一致，不额外自定义覆盖
 - ✅ **宏程序高亮**：`#`/`@`/`MAR`/`AR` 变量（含动态数组）、控制流关键字、运算符、**手册函数表全量 60 个内置函数**、`%@MACRO` 文件头、`//` `(* *)` `( ... )` 注释
 - ✅ **无扩展名文件自动识别**：`filenamePatterns` 为 `**/*`，任意目录下的无扩展名文件（如 `G0200`、`O1234`）均自动按 Syntec 语言打开；有后缀文件仍按扩展名优先识别
+- ✅ **编码自动识别**：仅 Syntec 文件（`.mac/.pmc/.nc/.cnc` 及无后缀文件）自动判断 UTF-8 / GB 编码，识别不到（含该语言的空文件）统一按 GB2312（VS Code 内即 GBK/CP936）打开，可被用户设置覆盖
 - ✅ **代码片段**：主程序、外扩 G 码、子程序、`if/ifelse/for/while/repeat/case/goto/exit`、变量赋值、`ar/mar`、`alarm/msg/print/sysdata` 等 19 个模板
 - ✅ **括号配对、代码折叠**（`IF…END_IF`、`FOR…END_FOR`、`WHILE…END_WHILE`、`REPEAT…END_REPEAT`、`CASE…END_CASE`）、**自动缩进**
 - ✅ **语言图标与显示名称**（Syntec Macro）
@@ -138,22 +163,22 @@ VS Code 加载的是 **安装目录** 下的副本，**不是**本项目文件�
 
 ```powershell
 # 语法文件（本次更新 60 个函数后必须同步）
-Copy-Item "syntaxes\syntec.tmLanguage.json" "$env:USERPROFILE\.vscode\extensions\syntec-macro-0.1.0\syntaxes\" -Force
+Copy-Item "syntaxes\syntec.tmLanguage.json" "$env:USERPROFILE\.vscode\extensions\aoliaosiki.syntec-macro-0.1.1\syntaxes\" -Force
 # 主题
-Copy-Item "themes\syntec-color-theme.json"  "$env:USERPROFILE\.vscode\extensions\syntec-macro-0.1.0\themes\" -Force
+Copy-Item "themes\syntec-color-theme.json"  "$env:USERPROFILE\.vscode\extensions\aoliaosiki.syntec-macro-0.1.1\themes\" -Force
 # 片段（若改过 snippets）
-Copy-Item "snippets\syntec.code-snippets"   "$env:USERPROFILE\.vscode\extensions\syntec-macro-0.1.0\snippets\" -Force
+Copy-Item "snippets\syntec.code-snippets"   "$env:USERPROFILE\.vscode\extensions\aoliaosiki.syntec-macro-0.1.1\snippets\" -Force
 ```
 
 同步后重启 VS Code，或 `Ctrl+Shift+P` → `Developer: Reload Window`。
 
-> 安装目录固定为 `C:\Users\<你>\.vscode\extensions\syntec-macro-0.1.0\`（不同机器用户名不同）。
+> 安装目录固定为 `C:\Users\<你>\.vscode\extensions\aoliaosiki.syntec-macro-0.1.1\`（不同机器用户名不同；目录名带 publisher 前缀）。
 
 ### 方式二：打包为 .vsix（分发）
 
 ```powershell
 npm install -g @vscode/vsce   # 安装打包工具（只需一次）
-vsce package                  # 在本目录打包，生成 syntec-macro-0.1.0.vsix
+vsce package                  # 在本目录打包，生成 syntec-macro-0.1.1.vsix
 ```
 
 别人拿到 `.vsix` 后：扩展面板 → 右上角 `...` → **从 VSIX 安装**。
@@ -162,7 +187,7 @@ vsce package                  # 在本目录打包，生成 syntec-macro-0.1.0.v
 
 ### 方式三：直接发文件夹（无需 Node.js）
 
-把 `C:\Users\<你>\.vscode\extensions\syntec-macro-0.1.0\` 整个文件夹压缩为 zip 发给别人，解压到对方：
+把 `C:\Users\<你>\.vscode\extensions\aoliaosiki.syntec-macro-0.1.1\` 整个文件夹压缩为 zip 发给别人，解压到对方：
 ```
 C:\Users\<别人>\.vscode\extensions\
 ```
@@ -176,7 +201,7 @@ C:\Users\<别人>\.vscode\extensions\
 Get-ChildItem "$env:USERPROFILE\.vscode\extensions" | Where-Object { $_.Name -like '*syntec*' }
 ```
 
-确认是否存在 `syntec-macro-0.1.0` 文件夹。
+确认是否存在 `aoliaosiki.syntec-macro-0.1.1` 文件夹。
 
 ---
 
@@ -218,7 +243,7 @@ G 码颜色由**当前 VS Code 主题**（Dark+、Dark Modern 等）决定，**�
 
 即任意目录下没有后缀的文件（如 `G0200`、`G0309`、`O1234`）均自动识别为 Syntec Macro。
 
-> 这是 0.1.0 的最终规则。旧文档里的 `**/Macro/G*`、`**/NCFILES/O*` 等目录限定模式已不再使用；如确实只想识别特定目录，可在 `package.json` 中收窄，但会失去全量识别能力。
+> 这是当前规则。旧文档里的 `**/Macro/G*`、`**/NCFILES/O*` 等目录限定模式已不再使用；如确实只想识别特定目录，可在 `package.json` 中收窄，但会失去全量识别能力。
 
 也支持有扩展名文件：`.mac`、`.pmc`、`.nc`、`.cnc`。
 
@@ -273,12 +298,12 @@ G 码颜色由**当前 VS Code 主题**（Dark+、Dark Modern 等）决定，**�
 
 ### Q1：改了语法/片段文件，但 VSCode 里没反应？
 
-**扩展加载的是安装目录的副本，不是项目文件夹。** 修改后必须执行「方式一」的 `Copy-Item` 同步到 `%USERPROFILE%\.vscode\extensions\syntec-macro-0.1.0\`，再 `Ctrl+Shift+P` → `Developer: Reload Window`。
+**扩展加载的是安装目录的副本，不是项目文件夹。** 修改后必须执行「方式一」的 `Copy-Item` 同步到 `%USERPROFILE%\.vscode\extensions\aoliaosiki.syntec-macro-0.1.1\`，再 `Ctrl+Shift+P` → `Developer: Reload Window`。
 
 ### Q2：`READDI`、`SLEEP`、`SETDO` 等新函数不高亮？
 
 - 确认已同步语法文件（见 Q1）；
-- 确认扩展版本是 0.1.0 且 functions 规则已更新（含 60 个函数）；
+- 确认扩展版本是 0.1.1 且 functions 规则已更新（含 60 个函数）；
 - 确认当前打开的文件被识别为 Syntec Macro（状态栏语言模式）；
 - 若安装了旧版 .vsix，先卸载再重装。
 
@@ -311,12 +336,20 @@ Syntec 中 `(` 兼作数学运算括号。高亮规则用前置断言 `(?<![A-Za
 
 切到 **Syntec Macro Color** 主题（`Ctrl+K` `Ctrl+T`）。该主题同时为 G 码 scope（原生配色）与宏程序 scope（.syntec）着色。
 
+### Q8：中文注释乱码 / 空文件保存后控制器读不出？
+
+- 本扩展已给 `[syntec]` 设置 `files.encoding: "gb2312"` + `files.autoGuessEncoding: true`，候选只有 `utf8` / `gb2312`：仅对 `syntec` 文件（`.mac/.pmc/.nc/.cnc` 及无后缀文件）自动判断 UTF-8 与 GB 编码，识别不到和该语言的空文件都按 GB2312（VS Code 内与 GBK 同一 CP936 编解码）打开；其他语言文件不受影响。
+- 若某个文件仍乱码：状态栏右下角编码 → **Reopen with Encoding** 选 GB18030（4 字节生僻字）或 UTF-8；**不要在乱码状态下直接保存**。
+- 想改成别的默认值：在用户设置里加 `"[syntec]": { "files.encoding": "utf8" }` 即可覆盖扩展默认值。
+- 注意：自动识别只看文件前 512 字节，若文件头部全是 ASCII、中文注释在后面，会走 GB2312 兜底（对 GBK 文件正确；若该文件实为 UTF-8 则会乱码，需手动切换）。
+- 注意：`Ctrl+N` 新建的未命名文档是普通文本，编码在创建时就按全局 `files.encoding`（默认 UTF-8）定下，再另存为 `G0200` 会沿用 UTF-8，不会走 `[syntec]` 兜底；要得到 GBK 新文件，请先在磁盘上创建空文件（资源管理器"新建文件"或 `New-Item G0200 -ItemType File`）再打开编辑。
+
 ---
 
 ## 项目结构
 
 ```
-├── package.json                      # 扩展清单（语言/语法/片段/主题/文件关联）
+├── package.json                      # 扩展清单（语言/语法/片段/主题/文件关联/默认编码）
 ├── language-configuration.json       # 注释/括号/折叠/缩进/单词规则
 ├── syntaxes/
 │   └── syntec.tmLanguage.json        # TextMate 语法高亮（G 码部分照搬原生 NC-Gcode scope）
@@ -346,6 +379,7 @@ Syntec 中 `(` 兼作数学运算括号。高亮规则用前置断言 `(?<![A-Za
 | `grammars` | 语法文件路径 `./syntaxes/syntec.tmLanguage.json` |
 | `snippets` | 片段文件路径 `./snippets/syntec.code-snippets` |
 | `themes` | 主题文件路径 `./themes/syntec-color-theme.json` |
+| `configurationDefaults` | `[syntec]` 默认设置：`files.encoding: "gb2312"`、`files.autoGuessEncoding: true`、`files.candidateGuessEncodings: ["utf8","gb2312"]` |
 
 ### language-configuration.json
 
@@ -367,7 +401,8 @@ Syntec 中 `(` 兼作数学运算括号。高亮规则用前置断言 `(?<![A-Za
 | 片段文件可解析 | `Get-Content snippets\syntec.code-snippets -Raw \| ConvertFrom-Json` | ✅ |
 | 内置函数数量 | 统计语法文件 functions 正则中的函数名 | 60 个 |
 | 代码片段数量 | 统计 `syntec.code-snippets` 顶层键 | 19 个 |
-| VSIX 打包 | `npx @vscode/vsce package --out syntec-macro-0.1.0.vsix` | ✅ |
+| 默认编码策略 | `package.json` 的 `configurationDefaults["[syntec]"]` 含 `files.encoding: "gb2312"` 与 `files.autoGuessEncoding: true` | 配置正确，需手工确认 |
+| VSIX 打包 | `npx @vscode/vsce package --out syntec-macro-0.1.1.vsix` | ✅ |
 | 无扩展名文件识别 | `package.json` 的 `filenamePatterns` 为 `**/*`；再在 VS Code 打开 `G0200` 手工确认语言模式 | 配置正确，需手工确认 |
 
 > 以上是发布前的最低检查，不替代在真实 VS Code 窗口里的手工验证。修改语法或片段后，必须同步安装目录并执行 `Developer: Reload Window`。
@@ -376,26 +411,26 @@ Syntec 中 `(` 兼作数学运算括号。高亮规则用前置断言 `(?<![A-Za
 
 ## 发布与版本
 
-版本号唯一来源是 `package.json` 的 `version`；Git tag 必须与它一致（当前为 `v0.1.0`）。`.github/workflows/release.yml` 会在推送 `v*` tag 时校验版本、打包 VSIX 并创建 GitHub Release。
+版本号唯一来源是 `package.json` 的 `version`；Git tag 必须与它一致（当前为 `v0.1.1`）。`.github/workflows/release.yml` 会在推送 `v*` tag 时校验版本、打包 VSIX 并创建 GitHub Release。
 
 ### 本地打包
 
 ```powershell
-npx @vscode/vsce package --out syntec-macro-0.1.0.vsix
+npx @vscode/vsce package --out syntec-macro-0.1.1.vsix
 ```
 
 ### 发布 GitHub Release
 
 ```powershell
-git tag -a v0.1.0 -m "Syntec Macro 0.1.0"
-git push origin v0.1.0
+git tag -a v0.1.1 -m "Syntec Macro 0.1.1"
+git push origin v0.1.1
 ```
 
 也可以手动上传已打包的 VSIX：
 
 ```powershell
-gh release create v0.1.0 syntec-macro-0.1.0.vsix `
-  --title "v0.1.0 — Syntec Macro" `
+gh release create v0.1.1 syntec-macro-0.1.1.vsix `
+  --title "v0.1.1 — Syntec Macro" `
   --notes-file CHANGELOG.md
 ```
 
@@ -411,6 +446,7 @@ gh release delete <old-tag> --yes --cleanup-tag
 
 | 版本 | 日期 | 说明 |
 | --- | --- | --- |
+| 0.1.1 | 2026-12-07 | 默认编码策略：`[syntec]` 自动识别 UTF-8 / GB 编码（候选 `utf8`、`gb2312`），识别不到与空文件回退 GB2312（VS Code 内即 GBK/CP936）；用户可在设置中覆盖 |
 | 0.1.0 | 2026-11-25 | 首个公开版；G 码对齐原生 NC-Gcode；宏程序高亮；按《MACRO开发应用手册》完整版核对函数表，内置函数扩展至 60 个（新增 `ATAN2` `AXID` `DBNEW` `DBSAVE` `DBINSERT` `DBDELETE` `SLEEP` `SIGN` `EXP` `READDI` `READDO` `READABIT` `READRREGBIT` `SETDO` `SETABIT` `SETRREGBIT` `SETDRAW` `DRAWHOLE` `PUSH` `POP` `STKTOP` `STD` `STDAX` `SYSVAR` `GETTRAPARG` `CHKINF`） |
 
 > 仓库只保留最新 Release。发布新版本后会删除旧版本 Release 与对应 tag，避免用户下载到过期安装包。

@@ -80,7 +80,7 @@ VS Code 通过 `package.json` 声明扩展内容，但**运行时加载的是安
 
 **本机安装目录（Windows）：**
 ```
-C:\Users\<用户名>\.vscode\extensions\syntec-macro-0.1.0\
+C:\Users\<用户名>\.vscode\extensions\aoliaosiki.syntec-macro-0.1.1\
 ```
 
 **修改源码后必须把文件复制到安装目录，否则改动不生效。** 这就是历史问题"改了没反应"的根因。
@@ -91,10 +91,10 @@ C:\Users\<用户名>\.vscode\extensions\syntec-macro-0.1.0\
 
 | 源码文件 | 安装目录目标 |
 | --- | --- |
-| `syntaxes/syntec.tmLanguage.json` | `…\syntec-macro-0.1.0\syntaxes\syntec.tmLanguage.json` |
-| `themes/syntec-color-theme.json` | `…\syntec-macro-0.1.0\themes\syntec-color-theme.json` |
-| `snippets/syntec.code-snippets` | `…\syntec-macro-0.1.0\snippets\syntec.code-snippets` |
-| `package.json` | `…\syntec-macro-0.1.0\package.json` |
+| `syntaxes/syntec.tmLanguage.json` | `…\aoliaosiki.syntec-macro-0.1.1\syntaxes\syntec.tmLanguage.json` |
+| `themes/syntec-color-theme.json` | `…\aoliaosiki.syntec-macro-0.1.1\themes\syntec-color-theme.json` |
+| `snippets/syntec.code-snippets` | `…\aoliaosiki.syntec-macro-0.1.1\snippets\syntec.code-snippets` |
+| `package.json` | `…\aoliaosiki.syntec-macro-0.1.1\package.json` |
 
 同步后需重启 VS Code，或执行 `Ctrl+Shift+P` → `Developer: Reload Window`。
 
@@ -104,11 +104,18 @@ C:\Users\<用户名>\.vscode\extensions\syntec-macro-0.1.0\
 {
   "name": "syntec-macro",              // 扩展唯一标识（决定安装目录名）
   "displayName": "Syntec Macro",
-  "version": "0.1.0",                  // 版本号（安装目录名会带上）
+  "version": "0.1.1",                  // 版本号（安装目录名会带上）
   "publisher": "local",                // 发布者
   "engines": { "vscode": "^1.85.0" },
   "categories": ["Programming Languages", "Snippets"],
   "contributes": {                     // ★ 扩展贡献点，全部在这里声明
+    "configurationDefaults": {         // 0.1.1 新增：[syntec] 默认编码策略
+      "[syntec]": {
+        "files.encoding": "gb2312",
+        "files.autoGuessEncoding": true,
+        "files.candidateGuessEncodings": ["utf8", "gb2312"]
+      }
+    },
     "languages": [...],                // 语言定义
     "grammars": [...],                 // 语法文件
     "snippets": [...],                 // 代码片段
@@ -117,7 +124,7 @@ C:\Users\<用户名>\.vscode\extensions\syntec-macro-0.1.0\
 }
 ```
 
-> 安装目录名规则：`<publisher>.<name>-<version>`，即 `local.syntec-macro-0.1.0` → 实际目录 `syntec-macro-0.1.0`（publisher 为 local 时省略）。
+> 安装目录名规则：`<publisher>.<name>-<version>`，即 `Aoliaosiki.syntec-macro-0.1.1`（VS Code 目录名全小写：`aoliaosiki.syntec-macro-0.1.1`）。
 
 ---
 
@@ -528,7 +535,7 @@ STR2INT SYSDATA
 ```powershell
 # 1. 修改源码文件
 # 2. 同步到安装目录
-$ext = "$env:USERPROFILE\.vscode\extensions\syntec-macro-0.1.0"
+$ext = "$env:USERPROFILE\.vscode\extensions\aoliaosiki.syntec-macro-0.1.1"
 Copy-Item "syntaxes\syntec.tmLanguage.json" "$ext\syntaxes\" -Force
 Copy-Item "themes\syntec-color-theme.json"  "$ext\themes\" -Force
 Copy-Item "snippets\syntec.code-snippets"   "$ext\snippets\" -Force
@@ -540,7 +547,7 @@ Copy-Item "snippets\syntec.code-snippets"   "$ext\snippets\" -Force
 
 ```powershell
 npm install -g @vscode/vsce    # 首次
-vsce package                   # 生成 syntec-macro-0.1.0.vsix
+vsce package                   # 生成 syntec-macro-0.1.1.vsix
 ```
 
 接收方：扩展面板 → `...` → 从 VSIX 安装。
@@ -549,7 +556,7 @@ vsce package                   # 生成 syntec-macro-0.1.0.vsix
 
 ### 11.3 直接发文件夹
 
-压缩 `C:\Users\<你>\.vscode\extensions\syntec-macro-0.1.0\` 为 zip，接收方解压到自己的 `%USERPROFILE%\.vscode\extensions\`，重启 VS Code。
+压缩 `C:\Users\<你>\.vscode\extensions\aoliaosiki.syntec-macro-0.1.1\` 为 zip，接收方解压到自己的 `%USERPROFILE%\.vscode\extensions\`，重启 VS Code。
 
 ### 11.4 检查安装目录
 
@@ -751,6 +758,19 @@ Inline Suggestions（如 GitHub Copilot）的提示，表示当前光标位置�
 ## 16. 版本变更记录
 
 > **强制**：每次执行正确、被确认有效的代码变动后，必须在此追加一条记录。
+
+### 0.1.1 (2026-12-07)
+
+**编码自动识别（GB2312 兜底）：**
+
+- `package.json` 新增 `contributes.configurationDefaults`，给 `[syntec]` 语言注入：
+  - `files.encoding: "gb2312"`：识别不到时的兜底编码；
+  - `files.autoGuessEncoding: true`：启用 VS Code 内置 jschardet 自动检测（只看文件前 512 字节）；
+  - `files.candidateGuessEncodings: ["utf8", "gb2312"]`：候选收窄，避免 GB 文件被猜成 Big5 / windows-1252。
+- 实测（VS Code 自带 `@vscode/iconv-lite-umd`）：`gb2312` 与 `gbk` 使用同一 CP936 编解码器，GBK 扩展字（如 `镕`）在两者下字节一致；GB18030 独有的 4 字节生僻字只有 `gb18030` 能读写，但 VS Code 的猜测候选不含 GB18030，故只能手动 Reopen with Encoding（CNC 场景极罕见）。
+- 作用范围：仅 `syntec` 语言文件（`.mac/.pmc/.nc/.cnc` 及 `filenamePatterns: **/*` 命中的无后缀文件）。其他语言（`.txt`/`.md`/`.json` 等）与 `Ctrl+N` 新建的未命名文档不受影响（未命名文档的编码在创建时即按全局 `files.encoding` 确定，另存时沿用）。
+- 用户覆盖方式：设置中写 `"[syntec]": { "files.encoding": "utf8" }`（用户语言级设置优先级高于扩展 `configurationDefaults`）。
+- 扩展 API 无法给已打开文档指定编码（`workbench.action.editor.changeEncoding` 只弹选择框），故自研检测逻辑不可行，只能在候选与兜底两层做优化。
 
 ### 0.1.0 (2026-08-24)
 

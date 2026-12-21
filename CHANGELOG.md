@@ -1,5 +1,19 @@
 # Change Log
 
+## [0.1.1] - 2026-12-07
+
+### Added
+
+- 默认编码：仅对 `syntec` 语言（`.mac`、`.pmc`、`.nc`、`.cnc` 及无后缀文件）自动识别 UTF-8 / GB 编码，不影响其他语言的空文件与文本文件。
+  - `files.autoGuessEncoding: true`，候选限定 `["utf8", "gb2312"]`；
+  - 识别不到时回退 `files.encoding: "gb2312"`（VS Code 中 GB 2312 与 GBK 使用同一 CP936 编解码器）；
+  - `syntec` 的空文件同样按 GB2312 打开，新建后保存的中文即为 GBK 字节，控制器/Notepad++ 可直接读取；
+  - 可在用户设置中用 `"[syntec]": { "files.encoding": "utf8" }` 覆盖。
+
+### Changed
+
+- 版本号升至 `0.1.1`。
+
 ## [0.1.0] - 2026-11-25
 
 ### Added
